@@ -10,6 +10,7 @@ import cairosvg
 import re
 import webbrowser
 from openai import OpenAI
+from .utils.codex_client import call_codex_cli
 
 
 CONFIG = {
@@ -79,6 +80,8 @@ def update_config_from_sdk(sdk_config) -> None:
         CONFIG['GOOGLE_API_KEY'] = sdk_config.generation_api_key
         CONFIG['GEMINI_BASE_URL'] = sdk_config.generation_base_url or 'https://generativelanguage.googleapis.com/v1beta/openai/'
         CONFIG['GEMINI_MODEL'] = sdk_config.generation_model or 'gemini-3.1-pro-preview'
+    elif provider == 'codex':
+        CONFIG['CODEX_MODEL'] = sdk_config.generation_model or ''
 
     # Pipeline settings
     CONFIG['MAX_ITERATIONS'] = sdk_config.max_iterations
@@ -113,7 +116,12 @@ def call_unified_llm(contents: List[Any], provider: Optional[str] = None,
     actual_provider = provider or CONFIG.get('LLM_PROVIDER', 'bianxie')
 
     # Determine base_url, api_key, model based on provider
-    if actual_provider == 'gemini':
+    if actual_provider == 'codex':
+        actual_model = model or CONFIG.get('CODEX_MODEL') or ''
+        print(f"[svg_figure_generator.call_unified_llm] provider: {actual_provider}")
+        print(f"[svg_figure_generator.call_unified_llm] model: {actual_model or '(codex default)'}")
+        return call_codex_cli(contents, model=actual_model)
+    elif actual_provider == 'gemini':
         # Gemini uses its own OpenAI-compatible endpoint
         actual_api_key = api_key or CONFIG.get('GOOGLE_API_KEY')
         actual_model = model or CONFIG.get('GEMINI_MODEL') or 'gemini-3.1-pro-preview'

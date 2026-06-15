@@ -37,7 +37,7 @@ class Config:
     generation_api_key: str = ""
     generation_base_url: Optional[str] = None
     generation_model: Optional[str] = None
-    generation_provider: str = "openrouter"  # openrouter, bianxie, gemini
+    generation_provider: str = "openrouter"  # openrouter, bianxie, gemini, codex
 
     # Methodology extraction LLM settings (defaults to generation settings)
     methodology_api_key: Optional[str] = None
@@ -99,6 +99,7 @@ class Config:
             "openrouter": "https://openrouter.ai/api/v1",
             "bianxie": "https://api.bianxie.ai/v1",
             "gemini": "https://generativelanguage.googleapis.com/v1beta/openai/",
+            "codex": "codex-cli",
         }
         return urls.get(provider, "https://openrouter.ai/api/v1")
 
@@ -108,6 +109,7 @@ class Config:
             "openrouter": "google/gemini-3.1-pro-preview",
             "bianxie": "gemini-3.1-pro-preview",
             "gemini": "gemini-3.1-pro-preview",
+            "codex": "",
         }
         return models.get(provider, "google/gemini-3.1-pro-preview")
 
@@ -145,7 +147,7 @@ class Config:
         """
         errors = []
 
-        if not self.generation_api_key:
+        if not self.generation_api_key and self.generation_provider != "codex":
             errors.append("generation_api_key is required")
 
         if self.max_iterations < 1:

@@ -70,6 +70,10 @@ class LLMClient:
             Response text, or None on failure
         """
         try:
+            if self.provider == "codex":
+                from .codex_client import call_codex_cli
+                return call_codex_cli(contents, model=self.model)
+
             from openai import OpenAI
 
             if not self.api_key:
@@ -134,6 +138,10 @@ class LLMClient:
             Response text, or None on failure
         """
         try:
+            if self.provider == "codex":
+                from .codex_client import call_codex_cli
+                return call_codex_cli([system_prompt] + user_contents, model=self.model)
+
             from openai import OpenAI
 
             if not self.api_key:
